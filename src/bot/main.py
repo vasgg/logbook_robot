@@ -2,7 +2,6 @@ import asyncio
 import logging
 from contextlib import suppress
 
-import sentry_sdk
 from aiogram import Bot, Dispatcher
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
@@ -15,6 +14,7 @@ from bot.handlers.errors import router as errors_router
 from bot.handlers.start import router as start_router
 from bot.internal.logging_config import setup_logging
 from bot.internal.notify import on_shutdown, on_startup
+from bot.internal.sentry_config import init_sentry
 from bot.middlewares.auth import AuthMiddleware
 from bot.middlewares.logging import LoggingMiddleware
 from bot.middlewares.session import DbSessionMiddleware
@@ -34,12 +34,7 @@ def setup_sentry(dsn: str | None, stage: Stage) -> None:
         logger.warning("Sentry DSN not configured")
         return
 
-    sentry_sdk.init(
-        dsn=dsn,
-        environment=stage.value,
-        traces_sample_rate=0.1,
-        send_default_pii=False,
-    )
+    init_sentry(dsn, environment=stage.value)
     logger.info("Sentry initialized")
 
 
